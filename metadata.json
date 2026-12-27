@@ -1,0 +1,6 @@
+{
+  "name": "BogoLiv Merchant Campaign Agent",
+  "description": "Multi-step merchant growth campaign agent for GDG Peshawar BuildSprint 2026 with margin guardrails, human-in-the-loop approval, stress-test diffs, and Markdown reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
