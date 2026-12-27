@@ -1,20 +1,54 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# BogoLiv Multi-Merchant Campaign Agent
 
-# Run and deploy your AI Studio app
+**Event:** GDG Peshawar BuildSprint 2026  
+**Category:** Category 2 — Merchant Growth  
+**Participant:** Muhammad Arqam (Solo)  
+**Live App URL:** https://bogoliv-merchant-agent-485505789690.asia-south1.run.app  
+**Google Cloud Project ID:** `gdp-event-jelpmv` (`asia-south1`)  
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/033bb428-e582-4d76-9196-9d94face7df1
+## Overview
+The **BogoLiv Multi-Merchant Campaign Agent** is an interactive campaign planning and guardrail verification tool built for local multi-merchant promotions. Using linked synthetic datasets across **Hayatabad Grill** (Restaurant), **Aura Studio** (Salon), and **Khyber Looms** (Clothing), the agent compares targeted recovery campaigns (**Option A**) against blanket discounting (**Option B**), enforces per-merchant PKR budget and margin guardrails, and pauses at a **Human-in-the-Loop (HITL) Launch Approval Gate** before any vouchers are dispatched.
+
+## Key Features
+- **Agent Workspace:** Multi-step execution log, merchant guardrail checks (3/3 Safe), and KPI summaries (Subsidy, Projected Net Profit, Blended Post-Discount Margin).
+- **Option A vs. B Comparison:** Contrasts targeted recovery against a blanket 30% discount blast to eliminate budget overruns.
+- **Merchant Refusal & Budget Cut Simulation:** Stress-tests the campaign when total budget drops from **PKR 50,000** to **PKR 40,000** and Aura Studio caps discounts at **15%**.
+- **Human-in-the-Loop Approval Gate:** Pauses execution for operator review with optional notes and **Approve & Launch** / **Reject Campaign** actions.
+- **Markdown Test Export:** Exports timestamped baseline and stress-test results directly to `.md`.
+
+## Tech Stack & Configuration
+- **Frontend:** React 19, Vite 8, Tailwind CSS 4, TypeScript
+- **Backend:** Express, TypeScript (`tsx`)
+- **AI / Cloud:** Google Cloud Run (`asia-south1`), Vertex AI / Enterprise mode (`gemini-helium`) with deterministic fallback
+- **Environment Variables:**
+  - `GOOGLE_GENAI_USE_ENTERPRISE=1`
+  - `GOOGLE_CLOUD_PROJECT=gdp-event-jelpmv`
+  - `GOOGLE_CLOUD_LOCATION=global`
+
+> *No API keys or secrets are intentionally stored in this repository. All merchant data is synthetic.*
+
+## Problems Fixed
+- **Cloud Build `npm ERESOLVE` conflict:** `vite@^8.3.0` required `esbuild@^0.27.0 || ^0.28.0`, while `package.json` had `esbuild@^0.25.0`. Updated `esbuild` to `^0.28.0`.
+- **Production Start Script:** Moved `tsx` into `dependencies` and updated `"start"` to `"NODE_ENV=production tsx server.ts"` so Cloud Run runs the TypeScript server cleanly.
+- **Model Configuration:** Configured Vertex AI Enterprise environment variables targeting `gemini-helium` with a local deterministic fallback engine so the live app stays responsive.
+
+## Test Results Summary
+
+### Baseline Campaign (PKR 50,000 Budget / Salon Max 20%)
+- **Recommended:** Option A (**PKR 47,445** subsidy / 95% of PKR 50,000 cap, **45/45** accounts funded)
+- **Projected Net Profit:** **PKR 93,073** (1.96x profit-to-subsidy ROI; +PKR 41,641 vs. Option B)
+- **Blended Post-Discount Margin:** **33.5%** (+14.7 pp higher than Option B's 18.9%)
+- **Guardrails:** **3 / 3 Safe** (Hayatabad Grill, Aura Studio, Khyber Looms within caps and margin floors)
+- **Approval Gate:** Paused awaiting human operator decision
+
+### Stress Test (Merchant Refusal & Budget Cut)
+- **Scenario:** Budget cut to **PKR 40,000** with Aura Studio discount capped at **15%**
+- Baseline export included in this repository (`bogoliv-campaign-agent-baseline-results.md`).
 
 ## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm install
+npm run build
+npm start
